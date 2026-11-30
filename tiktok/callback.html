@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dinastia Fria · Autorização</title>
+<meta name="robots" content="noindex">
+<style>
+  :root { --bg: #0b0b0b; --fg: #eee; --muted: #a0a0a0; --accent: #e0141e; --box: #1a1a1a; }
+  @media (prefers-color-scheme: light) { :root { --bg: #fafafa; --fg: #111; --muted: #555; --box: #fff; } }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 system-ui, sans-serif; }
+  main { max-width: 640px; margin: 0 auto; padding: 48px 16px; }
+  h1 { font-size: 22px; margin: 0 0 8px; }
+  p { color: var(--muted); }
+  .ok { color: var(--accent); font-weight: 700; }
+  code { display: block; background: var(--box); border: 1px solid #333; border-radius: 8px; padding: 12px;
+         word-break: break-all; font-size: 14px; color: var(--fg); }
+  button { margin-top: 12px; background: var(--accent); color: #fff; border: 0; border-radius: 8px;
+           padding: 10px 18px; font-size: 15px; cursor: pointer; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Dinastia Fria · Cold Dynasty</h1>
+  <p id="msg">Processando a autorização…</p>
+  <code id="codigo" hidden></code>
+  <button id="copiar" hidden>Copiar código</button>
+  <p id="ajuda" hidden>Copie este código e use-o em até 10 minutos no workflow “TikTok (autorizar)” do repositório.
+     Ele vale uma única vez. Não compartilhe em chats.</p>
+</main>
+<script>
+  const q = new URLSearchParams(location.search);
+  const code = q.get('code'), erro = q.get('error_description') || q.get('error');
+  const msg = document.getElementById('msg');
+  if (code) {
+    msg.innerHTML = '<span class="ok">Autorizado.</span> Conta: ' + (q.get('state') || '');
+    const c = document.getElementById('codigo'); c.textContent = code; c.hidden = false;
+    const b = document.getElementById('copiar'); b.hidden = false;
+    b.onclick = () => navigator.clipboard.writeText(code).then(() => b.textContent = 'Copiado');
+    document.getElementById('ajuda').hidden = false;
+  } else {
+    msg.textContent = erro ? ('Autorização não concluída: ' + erro) : 'Nenhum código recebido.';
+  }
+</script>
+</body>
+</html>
