@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel de publicação</title>
+<meta name="robots" content="noindex">
+<style>
+  :root { --fundo:#0b0b0d; --cartao:#17171b; --linha:#2a2a31; --texto:#f2f2f4; --suave:#a3a3ad; --vermelho:#e0141e; --ok:#2fbf71; }
+  @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { --fundo:#f5f5f7; --cartao:#ffffff; --linha:#e2e2e8; --texto:#141417; --suave:#5d5d66; } }
+  :root[data-theme="dark"] { --fundo:#0b0b0d; --cartao:#17171b; --linha:#2a2a31; --texto:#f2f2f4; --suave:#a3a3ad; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin:0; background:var(--fundo); color:var(--texto); font:16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width:640px; margin:0 auto; padding:20px 16px 60px; }
+  h1 { font-size:20px; margin:0 0 4px; }
+  .sub { color:var(--suave); font-size:14px; margin:0 0 18px; }
+  .conta { display:flex; align-items:center; gap:12px; background:var(--cartao); border:1px solid var(--linha); border-radius:14px; padding:12px; margin-bottom:16px; }
+  .conta img { width:48px; height:48px; border-radius:50%; object-fit:cover; background:#333; }
+  .conta b { display:block; } .conta small { color:var(--suave); }
+  .video { background:var(--cartao); border:1px solid var(--linha); border-radius:14px; padding:14px; margin-bottom:16px; }
+  .topo { display:flex; gap:12px; }
+  video { width:120px; aspect-ratio:9/16; border-radius:10px; background:#000; flex-shrink:0; }
+  label { display:block; font-size:14px; font-weight:600; margin:12px 0 6px; }
+  textarea, select { width:100%; background:var(--fundo); color:var(--texto); border:1px solid var(--linha); border-radius:10px; padding:10px; font:inherit; }
+  textarea { min-height:96px; resize:vertical; }
+  .chaves { display:flex; flex-wrap:wrap; gap:8px 16px; }
+  .chaves label { display:flex; align-items:center; gap:6px; font-weight:500; margin:0; }
+  .aviso { font-size:13px; color:var(--suave); margin-top:6px; }
+  .consent { font-size:13px; color:var(--suave); margin:14px 0 10px; }
+  .consent a { color:inherit; }
+  button { width:100%; padding:13px; border:0; border-radius:10px; background:var(--vermelho); color:#fff; font:600 16px system-ui; cursor:pointer; }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  .status { margin-top:10px; font-size:14px; }
+  .status.ok { color:var(--ok); }
+  .demo { font-size:12px; color:var(--suave); text-align:center; margin-top:24px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Painel de publicação</h1>
+  <p class="sub">Dinastia Fria · Cold Dynasty — revise e publique os vídeos do dia no TikTok.</p>
+
+  <div class="conta" id="conta">
+    <img id="avatar" alt="">
+    <div><small>Publicando em</small><b id="apelido">—</b></div>
+  </div>
+
+  <div id="lista"></div>
+  <p class="demo" id="demo"></p>
+</main>
+
+<script>
+// Protótipo: com ?demo=1 usa dados de exemplo (para o vídeo de demonstração da auditoria).
+// Na versão final, os dados vêm do servidor do painel (creator_info e fila do dia).
+const DEMO = {
+  conta: { apelido: "colddynasty.docs", avatar: "", privacidade: ["PUBLIC_TO_EVERYONE", "MUTUAL_FOLLOW_FRIENDS", "FOLLOWER_OF_CREATOR", "SELF_ONLY"],
+           comentario_off: false, duet_off: false, stitch_off: false, duracao_max: 600 },
+  videos: [
+    { id: "short-adidas-puma-en-1", titulo: "The Family Feud That Built 2 Giants", duracao: 72,
+      legenda: "There's a town in Germany where people looked at your shoes before talking to you. Full story on YouTube: Cold Dynasty 🎬 #businesshistory #business #entrepreneur #documentary",
+      video: "" }
+  ]
+};
+const NOMES = { PUBLIC_TO_EVERYONE: "Todos", MUTUAL_FOLLOW_FRIENDS: "Amigos", FOLLOWER_OF_CREATOR: "Seguidores", SELF_ONLY: "Só eu" };
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+function render(d) {
+  document.getElementById("apelido").textContent = "@" + d.conta.apelido;
+  if (d.conta.avatar) document.getElementById("avatar").src = d.conta.avatar;
+  const lista = document.getElementById("lista");
+  lista.innerHTML = d.videos.map((v, i) => {
+    const longo = v.duracao > d.conta.duracao_max;
+    return `
+    <section class="video" data-i="${i}">
+      <div class="topo">
+        <video src="${esc(v.video)}" controls playsinline preload="metadata"></video>
+        <div><b>${esc(v.titulo)}</b><div class="aviso">${v.duracao}s${longo ? " · mais longo que o permitido nesta conta" : ""}</div></div>
+      </div>
+      <label for="leg${i}">Legenda</label>
+      <textarea id="leg${i}" maxlength="2200">${esc(v.legenda)}</textarea>
+      <label for="priv${i}">Quem pode ver este vídeo</label>
+      <select id="priv${i}">
+        <option value="" selected disabled>Selecione</option>
+        ${d.conta.privacidade.map(p => `<option value="${p}">${NOMES[p] || p}</option>`).join("")}
+      </select>
+      <label>Permitir que outras pessoas</label>
+      <div class="chaves">
+        <label><input type="checkbox" id="com${i}" ${d.conta.comentario_off ? "disabled" : ""}> Comentem</label>
+        <label><input type="checkbox" id="duet${i}" ${d.conta.duet_off ? "disabled" : ""}> Façam dueto</label>
+        <label><input type="checkbox" id="stitch${i}" ${d.conta.stitch_off ? "disabled" : ""}> Façam costura</label>
+      </div>
+      <label>Divulgação</label>
+      <div class="chaves">
+        <label><input type="checkbox" id="ia${i}" checked> Conteúdo gerado por IA</label>
+        <label><input type="checkbox" id="com_on${i}"> Este vídeo promove uma marca, produto ou serviço</label>
+      </div>
+      <div class="chaves" id="marca${i}" hidden style="margin-top:8px">
+        <label><input type="checkbox" id="sua${i}"> Sua marca</label>
+        <label><input type="checkbox" id="parc${i}"> Conteúdo de marca (parceria)</label>
+      </div>
+      <div class="aviso" id="avisoMarca${i}" hidden>Conteúdo de marca não pode ser privado.</div>
+      <p class="consent" id="cons${i}">Ao publicar, você concorda com a <a href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en" target="_blank" rel="noopener">Confirmação de Uso de Música</a> do TikTok.</p>
+      <button id="pub${i}" disabled ${longo ? 'data-longo="1"' : ""}>Publicar no TikTok</button>
+      <div class="status" id="st${i}"></div>
+    </section>`;
+  }).join("");
+
+  d.videos.forEach((v, i) => {
+    const $ = id => document.getElementById(id + i);
+    const atualiza = () => {
+      const marca = $("com_on").checked;
+      $("marca").hidden = !marca;
+      const parc = marca && $("parc").checked, sua = marca && $("sua").checked;
+      // conteúdo de marca não pode ser "Só eu"
+      [...$("priv").options].forEach(o => { if (o.value === "SELF_ONLY") o.disabled = parc; });
+      if (parc && $("priv").value === "SELF_ONLY") $("priv").value = "";
+      $("avisoMarca").hidden = !parc;
+      $("cons").innerHTML = parc
+        ? 'Ao publicar, você concorda com a <a href="https://www.tiktok.com/legal/page/global/bc-policy/en" target="_blank" rel="noopener">Política de Conteúdo de Marca</a> e a <a href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en" target="_blank" rel="noopener">Confirmação de Uso de Música</a> do TikTok.'
+        : 'Ao publicar, você concorda com a <a href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en" target="_blank" rel="noopener">Confirmação de Uso de Música</a> do TikTok.';
+      const marcaOk = !marca || sua || parc;
+      $("pub").disabled = !$("priv").value || !marcaOk || $("pub").dataset.longo === "1";
+    };
+    ["priv", "com_on", "sua", "parc"].forEach(k => $(k).addEventListener("change", atualiza));
+    $("pub").addEventListener("click", async () => {
+      $("pub").disabled = true;
+      $("st").textContent = "Enviando…";
+      const pedido = { id: v.id, legenda: $("leg").value, privacidade: $("priv").value,
+        comentarios: $("com").checked, dueto: $("duet").checked, costura: $("stitch").checked,
+        ia: $("ia").checked, sua_marca: $("com_on").checked && $("sua").checked, conteudo_de_marca: $("com_on").checked && $("parc").checked };
+      if (new URLSearchParams(location.search).get("demo")) {
+        await new Promise(r => setTimeout(r, 1200));
+      } else {
+        // versão final: POST para o servidor do painel, que chama /post/publish/video/init/
+        throw new Error("servidor do painel ainda não configurado");
+      }
+      $("st").textContent = "Publicado. Pode levar alguns minutos para aparecer no seu perfil.";
+      $("st").className = "status ok";
+      console.log("pedido", pedido);
+    });
+    atualiza();
+  });
+}
+
+if (new URLSearchParams(location.search).get("demo")) {
+  document.getElementById("demo").textContent = "Modo de demonstração (dados de exemplo).";
+  render(DEMO);
+} else {
+  document.getElementById("demo").textContent = "Painel em configuração.";
+  render({ conta: DEMO.conta, videos: [] });
+}
+</script>
+</body>
+</html>
