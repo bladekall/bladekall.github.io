@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dinastia Fria · Autorização</title>
 <meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
 <style>
   :root { --bg: #0b0b0b; --fg: #eee; --muted: #a0a0a0; --accent: #e0141e; --box: #1a1a1a; }
   @media (prefers-color-scheme: light) { :root { --bg: #fafafa; --fg: #111; --muted: #555; --box: #fff; } }
@@ -33,7 +34,10 @@
   const code = q.get('code'), erro = q.get('error_description') || q.get('error');
   const msg = document.getElementById('msg');
   if (code) {
-    msg.innerHTML = '<span class="ok">Autorizado.</span> Conta: ' + (q.get('state') || '');
+    // só texto (nunca HTML) vindo da URL: evita XSS pelo parâmetro state
+    const conta = /^(pt|en)$/.test(q.get('state') || '') ? q.get('state') : '';
+    const ok = document.createElement('span'); ok.className = 'ok'; ok.textContent = 'Autorizado.';
+    msg.replaceChildren(ok, document.createTextNode(' Conta: ' + conta));
     const c = document.getElementById('codigo'); c.textContent = code; c.hidden = false;
     const b = document.getElementById('copiar'); b.hidden = false;
     b.onclick = () => navigator.clipboard.writeText(code).then(() => b.textContent = 'Copiado');
