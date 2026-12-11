@@ -1,0 +1,78 @@
+{
+  "model": "sonnet",
+  "advisorModel": "opus",
+  "env": {
+    "CLAUDE_CODE_SUBAGENT_MODEL": "haiku",
+    "PONYTAIL_DEFAULT_MODE": "full",
+    "HEADROOM_TELEMETRY": "off",
+    "HEADROOM_BEACON": "off"
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Grep",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "command -v graphify >/dev/null 2>&1 && exec graphify hook-guard search; cat >/dev/null; exit 0",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "Read|Glob",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "command -v graphify >/dev/null 2>&1 && exec graphify hook-guard read; cat >/dev/null; exit 0",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "r=$(command -v rtk || echo \"$HOME/.local/bin/rtk\"); [ -x \"$r\" ] && exec \"$r\" hook claude; cat >/dev/null; exit 0",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "command -v graphify >/dev/null 2>&1 && exec graphify hook-guard compact; cat >/dev/null; exit 0",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "extraKnownMarketplaces": {
+    "context-mode": {
+      "source": {
+        "source": "github",
+        "repo": "mksglu/context-mode",
+        "ref": "b389b89a41053740695bfb61f7a8abc445b42bf4"
+      },
+      "autoUpdate": false
+    },
+    "ponytail": {
+      "source": {
+        "source": "github",
+        "repo": "DietrichGebert/ponytail",
+        "ref": "7801d061243d7b753bad0e0b3c057cd250b11755"
+      },
+      "autoUpdate": false
+    }
+  },
+  "enabledPlugins": {
+    "context-mode@context-mode": true,
+    "ponytail@ponytail": true
+  }
+}
